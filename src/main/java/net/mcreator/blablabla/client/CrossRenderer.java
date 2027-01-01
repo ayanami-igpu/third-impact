@@ -78,7 +78,7 @@ public final class CrossRenderer extends EntityRenderer<CrossEntity, CrossRender
             int alpha = (int) (110 * flare);
             float turn = t * 6F;
             pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(turn));
+            pose.rotateDegrees(Axis.YP, turn);
             out.submitCustomGeometry(pose, RenderTypes.lightning(), (p, v) -> {
                 beam(p, v, width, alpha);
                 beam(p, v, width * 0.4F, Math.min(255, alpha * 2));
@@ -99,8 +99,8 @@ public final class CrossRenderer extends EntityRenderer<CrossEntity, CrossRender
         if (rise > 0.001F) {
             pose.pushPose();
             pose.translate(0F, hover, 0F);
-            pose.mulPose(Axis.YP.rotationDegrees(-state.yaw + spin));
-            pose.mulPose(Axis.ZP.rotationDegrees(settle * 3F * sin(t * 0.05F + phase)));
+            pose.rotateDegrees(Axis.YP, -state.yaw + spin);
+            pose.rotateDegrees(Axis.ZP, settle * 3F * sin(t * 0.05F + phase));
             float top = 6F * rise;
             float barLow = 4.5F * rise;
             float reach = 1.8F * arms;
@@ -134,8 +134,8 @@ public final class CrossRenderer extends EntityRenderer<CrossEntity, CrossRender
                 int alpha = (int) (170 * settle);
                 pose.pushPose();
                 pose.translate(0F, 6.2F + hover + i * 0.15F, 0F);
-                pose.mulPose(Axis.YP.rotationDegrees(direction * t * (3F + i)));
-                pose.mulPose(Axis.XP.rotationDegrees(direction * 22F));
+                pose.rotateDegrees(Axis.YP, direction * t * (3F + i));
+                pose.rotateDegrees(Axis.XP, direction * 22F);
                 out.submitCustomGeometry(pose, RenderTypes.lightning(), (p, v) -> ring(p, v, 0F, radius, 0.14F, alpha));
                 pose.popPose();
             }
