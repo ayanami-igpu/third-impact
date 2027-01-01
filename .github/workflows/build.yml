@@ -4,9 +4,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 25 }
-      - run: sh ./gradlew build --no-daemon
+      - run: |
+          set -o pipefail
+          sh ./gradlew build --no-daemon 2>&1 | tee build.log
+      - if: failure()
+        run: |
+          msg=$( (grep -A3 -E 'error:|What went wrong' build.log || tail -40 build.log) | head -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build log::$msg"
       - uses: actions/upload-artifact@v4
         with: { name: third-impact, path: build/libs/*.jar }
