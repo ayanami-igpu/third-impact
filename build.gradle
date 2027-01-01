@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
 
-version = '2.2.0'
+version = '2.3.0'
 group = 'net.mcreator.blablabla'
 base.archivesName = 'third-impact-forge-26.3'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -13,6 +13,7 @@ minecraft {
         configureEach { workingDir = layout.projectDirectory.dir('run') }
         register('client')
         register('server') { args '--nogui' }
+        register('gameTestServer')
     }
 }
 

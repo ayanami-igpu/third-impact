@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -132,9 +133,20 @@ public final class ThirdImpactMod {
                 || !(target.level() instanceof ServerLevel level)
                 || (target.tickCount + target.getId()) % 20 != 0
                 || !target.isAlive()
-                || !ImpactState.get(level).active()) {
+                || !ImpactState.get(level).active()
+                || ImpactState.get(level).waveRunning(level)) {
             return;
         }
+        crucify(target, level);
+    }
+
+    static boolean isTarget(LivingEntity target) {
+        return target.isAlive() && (target instanceof Villager || target instanceof Enemy
+            && !(target instanceof EnderDragon) && !(target instanceof WitherBoss));
+    }
+
+    static void crucify(LivingEntity target, ServerLevel level) {
+        boolean villager = target instanceof Villager;
         // Hostile mobs keep respawning, so limit their crosses to avoid endless build-up and lag.
         if (villager || level.getEntitiesOfClass(CrossEntity.class, target.getBoundingBox().inflate(24))
                 .size() < MAX_NEARBY_CROSSES) {

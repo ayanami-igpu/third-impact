@@ -14,5 +14,8 @@ jobs:
         run: |
           msg=$( (grep -A3 -E 'error:|What went wrong' build.log || tail -40 build.log) | head -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=build log::$msg"
+      - name: Load the mod in a headless test server
+        run: timeout 900 sh ./gradlew runGameTestServer --no-daemon 2>&1 | tee run.log || { grep -E 'ERROR|Exception|Caused by|blablabla' run.log | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'; exit 1; }
+        shell: bash
       - uses: actions/upload-artifact@v4
         with: { name: third-impact, path: build/libs/*.jar }

@@ -68,7 +68,7 @@ public final class LilithRenderer extends HumanoidMobRenderer<LilithEntity, Lili
     protected void scale(State state, PoseStack pose) {
         // Model space points down, so negative Y lifts her.
         float k = state.awaken;
-        pose.translate(0F, -k * (1.2F + 0.25F * (float) Math.sin(state.ageInTicks * 0.08F)), 0F);
+        pose.translate(0F, -k * (0.45F + 0.08F * (float) Math.sin(state.ageInTicks * 0.08F)), 0F);
     }
 
     @Override

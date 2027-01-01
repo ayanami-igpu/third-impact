@@ -33,6 +33,8 @@ public final class ImpactState extends SavedData {
     private long aftermathEnd;
     /** Game time of the last clean-up. Crosses made before it remove themselves. */
     private long clearedAt;
+    /** Not saved: while Lilith's wave runs, only the wave converts mobs. */
+    private long waveEnd;
 
     private ImpactState(boolean active, long aftermathEnd, long clearedAt) {
         this.active = active;
@@ -44,6 +46,14 @@ public final class ImpactState extends SavedData {
     private static long clock(ServerLevel level) {
         var overworld = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
         return level.getServer().clockManager().getInstance(overworld).totalTicks();
+    }
+
+    public void holdForWave(ServerLevel level, int ticks) {
+        waveEnd = level.getGameTime() + ticks;
+    }
+
+    public boolean waveRunning(ServerLevel level) {
+        return level.getGameTime() < waveEnd;
     }
 
     public boolean clears(long born) {
