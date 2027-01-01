@@ -1,0 +1,18 @@
+{
+  "plsstop": {
+    "sounds": [
+      {
+        "name": "blablabla:komm_susser_tod_m-10_directors_edit_version_evangelion_finally",
+        "stream": true
+      }
+    ]
+  },
+  "stoppls": {
+    "sounds": [
+      {
+        "name": "blablabla:finalimpact",
+        "stream": true
+      }
+    ]
+  }
+}
