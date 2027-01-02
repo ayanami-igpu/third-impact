@@ -13,14 +13,15 @@ import net.minecraft.world.item.ItemStack;
 /** Remembers which players carry Adam inside them. Kept through death and relogging. */
 public final class AdamCarrier {
     private static final String KEY = "blablabla_adam";
+    /** Forge copies this sub-tag to the new player on respawn. */
+    private static final String PERSISTED = "PlayerPersisted";
 
     private AdamCarrier() {}
 
-    /** Forge copies this sub-tag to the new player on respawn. */
     static CompoundTag data(Player player) {
         CompoundTag root = player.getPersistentData();
-        CompoundTag persisted = root.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-        root.put(Player.PERSISTED_NBT_TAG, persisted);
+        CompoundTag persisted = root.getCompoundOrEmpty(PERSISTED);
+        root.put(PERSISTED, persisted);
         return persisted;
     }
 
