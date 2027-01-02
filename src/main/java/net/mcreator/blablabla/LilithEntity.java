@@ -1,5 +1,11 @@
 package net.mcreator.blablabla;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -33,12 +39,25 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public final class LilithEntity extends PathfinderMob {
+public final class LilithEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> AWAKE =
         SynchedEntityData.defineId(LilithEntity.class, EntityDataSerializers.BOOLEAN);
 
-    /** Client-side blend, 0..1, so the pose eases in and out. */
-    private float awaken, awakenOld;
+    private static final EntityDataAccessor<Boolean> RECEIVING =
+        SynchedEntityData.defineId(LilithEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation RECEIVE = RawAnimation.begin().thenPlayAndHold("receive");
+    private static final RawAnimation IMPACT = RawAnimation.begin().thenLoop("impact");
+
+    /** How far away she notices someone carrying Adam and turns to them. */
+    private static final double NOTICE_RANGE = 16;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
+    /** The approach in progress, or null. Not saved: a reload simply cancels it. */
+    private Ritual ritual;
 
     private static final int SEQUENCE_TICKS = 200;
     private static final double WAVE_RADIUS = 64;
@@ -66,6 +85,7 @@ public final class LilithEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(AWAKE, false);
+        builder.define(RECEIVING, false);
     }
 
     @Override
@@ -78,43 +98,104 @@ public final class LilithEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel server) {
-            if (sequence >= 0) runSequence(server);
-            if ((tickCount + getId()) % 20 == 0) {
-                entityData.set(AWAKE, ImpactState.get(server).active());
-            }
-        } else {
-            awakenOld = awaken;
-            float target = entityData.get(AWAKE) ? 1F : 0F;
-            awaken += Math.clamp(target - awaken, -0.025F, 0.025F);
+        if (!(level() instanceof ServerLevel server)) return;
+        if (ritual != null) runRitual(server);
+        else if (sequence < 0 && !entityData.get(AWAKE)) faceBearer(server);
+        if (sequence >= 0) runSequence(server);
+        if ((tickCount + getId()) % 20 == 0) {
+            entityData.set(AWAKE, ImpactState.get(server).active());
         }
     }
 
-    public float awaken(float partialTick) {
-        float a = awakenOld + (awaken - awakenOld) * partialTick;
-        return a * a * (3F - 2F * a);
+    /** Stops and turns toward the nearest Adam carrier, so the two can stand face to face. */
+    private void faceBearer(ServerLevel level) {
+        ServerPlayer nearest = null;
+        double best = NOTICE_RANGE * NOTICE_RANGE;
+        for (ServerPlayer player : level.players()) {
+            double distance = player.distanceToSqr(this);
+            if (distance < best && !player.isSpectator() && AdamCarrier.carries(player)) {
+                nearest = player;
+                best = distance;
+            }
+        }
+        if (nearest != null) face(nearest.getX(), nearest.getZ());
+    }
+
+    private void face(double x, double z) {
+        getNavigation().stop();
+        float yaw = (float) Math.toDegrees(Math.atan2(getX() - x, z - getZ()));
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+    }
+
+    private void runRitual(ServerLevel level) {
+        getNavigation().stop();
+        setYRot(yBodyRot);
+        setYHeadRot(yBodyRot);
+        Ritual.Result result = ritual.tick(level);
+        if (result == Ritual.Result.RUNNING) return;
+        ritual = null;
+        entityData.set(RECEIVING, false);
+        if (result == Ritual.Result.MERGED && ImpactState.set(level, true)) {
+            sequence = 0;
+            ImpactState.get(level).holdForWave(level, SEQUENCE_TICKS);
+            entityData.set(AWAKE, true);
+        }
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         boolean adam = player.getItemInHand(hand).is(ThirdImpactMod.DNA_2.get());
         if (level() instanceof ServerLevel server && player instanceof ServerPlayer user) {
-            if (!adam) {
-                if (hand == InteractionHand.MAIN_HAND) {
-                    user.sendSystemMessage(Component.literal("Lilith is waiting for Adam.")
-                        .withStyle(ChatFormatting.DARK_RED));
-                }
-            } else if (ImpactState.set(server, true)) {
-                if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-                sequence = 0;
-                ImpactState.get(server).holdForWave(server, SEQUENCE_TICKS);
-                entityData.set(AWAKE, true);
-            } else {
-                user.sendSystemMessage(Component.literal("Third Impact has already begun.")
-                    .withStyle(ChatFormatting.GRAY));
-            }
+            if (adam && !AdamCarrier.carries(user)) AdamCarrier.absorb(user, hand);
+            if (hand == InteractionHand.MAIN_HAND) tryRitual(server, user);
         }
-        return adam ? InteractionResult.SUCCESS : super.mobInteract(player, hand);
+        return adam || AdamCarrier.carries(player) ? InteractionResult.SUCCESS : super.mobInteract(player, hand);
+    }
+
+    private void tryRitual(ServerLevel level, ServerPlayer player) {
+        String refusal = null;
+        if (!AdamCarrier.carries(player)) {
+            refusal = "Lilith is waiting for Adam.";
+        } else if (ImpactState.get(level).active()) {
+            refusal = "Third Impact has already begun.";
+        } else if (ritual != null || sequence >= 0) {
+            return;
+        } else if (!Ritual.faceToFace(this, player)) {
+            refusal = "Look at Lilith, face to face.";
+        }
+        if (refusal != null) {
+            player.sendSystemMessage(Component.literal(refusal).withStyle(ChatFormatting.DARK_RED), true);
+            return;
+        }
+        face(player.getX(), player.getZ());
+        ritual = Ritual.begin(level, this, player);
+        entityData.set(RECEIVING, true);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (ritual != null) {
+            ritual.cancel();
+            ritual = null;
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<LilithEntity>("main", 10, test -> {
+            LilithEntity lilith = test.animatable();
+            if (lilith.entityData.get(AWAKE)) return test.setAndContinue(IMPACT);
+            if (lilith.entityData.get(RECEIVING)) return test.setAndContinue(RECEIVE);
+            return test.setAndContinue(test.isMoving() ? WALK : IDLE);
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
     }
 
     /** 10 seconds: contact, ascension, then a wave from Lilith that crucifies everything it passes. */
@@ -177,7 +258,7 @@ public final class LilithEntity extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.IN_WALL)
+        if (ritual != null || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.IN_WALL)
                 || source.is(DamageTypes.FALL) || source.is(DamageTypes.CACTUS) || source.is(DamageTypes.DROWN)
                 || source.is(DamageTypes.LIGHTNING_BOLT) || source.is(DamageTypes.EXPLOSION)
                 || source.is(DamageTypes.PLAYER_EXPLOSION) || source.is(DamageTypes.TRIDENT)

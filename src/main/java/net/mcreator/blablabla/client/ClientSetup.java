@@ -12,5 +12,6 @@ public final class ClientSetup {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ThirdImpactMod.CROSS.get(), CrossRenderer::new);
         event.registerEntityRenderer(ThirdImpactMod.LILITH.get(), LilithRenderer::new);
+        event.registerEntityRenderer(ThirdImpactMod.VESSEL.get(), VesselRenderer::new);
     }
 }

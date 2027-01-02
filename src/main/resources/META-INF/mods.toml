@@ -4,7 +4,7 @@ license="Not specified"
 
 [[mods]]
 modId="blablabla"
-version="2.3.0"
+version="2.4.0"
 displayName="Third Impact"
 authors="Muci"
 
@@ -19,5 +19,12 @@ authors="Muci"
     modId="minecraft"
     mandatory=true
     versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.blablabla]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[5.5.7,)"
     ordering="NONE"
     side="BOTH"

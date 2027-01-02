@@ -15,6 +15,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.entity.EntityMountEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -48,10 +51,16 @@ public final class ThirdImpactMod {
             .sized(0.6F, 1.8F).fireImmune().clientTrackingRange(10)
             .build(ENTITIES.key("lilith")));
 
+    public static final RegistryObject<EntityType<VesselEntity>> VESSEL = ENTITIES.register("vessel",
+        () -> EntityType.Builder.<VesselEntity>of(VesselEntity::new, MobCategory.MISC)
+            .sized(0.6F, 1.8F).passengerAttachments(0.0F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(10).updateInterval(1)
+            .build(ENTITIES.key("vessel")));
+
     public static final RegistryObject<Item> DNA = ITEMS.register("dna",
         () -> new DnaItem(glowing("dna")));
     public static final RegistryObject<Item> DNA_2 = ITEMS.register("dna_2",
-        () -> new Item(glowing("dna_2")));
+        () -> new AdamItem(glowing("dna_2")));
     public static final RegistryObject<Item> CROSS_EGG = ITEMS.register("cross_spawn_egg",
         () -> new SpawnEggItem(new Item.Properties().setId(ITEMS.key("cross_spawn_egg")).spawnEgg(CROSS.get())));
     public static final RegistryObject<Item> LILITH_EGG = ITEMS.register("lilith_spawn_egg",
@@ -68,6 +77,8 @@ public final class ThirdImpactMod {
         LivingEvent.LivingTickEvent.BUS.addListener(ThirdImpactMod::onLivingTick);
         SleepFinishedTimeEvent.BUS.addListener(ThirdImpactMod::onSleepFinished);
         TickEvent.LevelTickEvent.Post.BUS.addListener(ThirdImpactMod::onLevelTick);
+        EntityMountEvent.BUS.addListener(ThirdImpactMod::onMount);
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(ThirdImpactMod::onLogin);
     }
 
     public static Identifier id(String path) {
@@ -111,6 +122,17 @@ public final class ThirdImpactMod {
             ImpactState.announce(slept, "The world is normal again... but the scars will last 7 days.",
                 ChatFormatting.GOLD);
         }
+    }
+
+    /** The bearer cannot sneak out of the vessel while it exists. Returning true cancels the event. */
+    private static boolean onMount(EntityMountEvent event) {
+        return event.isDismounting() && !event.getLevel().isClientSide()
+            && event.getEntityBeingMounted() instanceof VesselEntity vessel && vessel.isAlive()
+            && event.getEntityMounting().isAlive();
+    }
+
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Ritual.restore(player);
     }
 
     private static void onLevelTick(TickEvent.LevelTickEvent.Post event) {

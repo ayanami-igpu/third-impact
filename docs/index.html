@@ -20,14 +20,14 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 </head>
 <body><main>
 <h1>Third Impact</h1>
-<p>Version 2.3 for Minecraft 26.3 with Forge 66. Mod ID <code>blablabla</code>.</p>
+<p>Version 2.4 for Minecraft 26.3 with Forge 66. Mod ID <code>blablabla</code>.</p>
 <nav><a href="#install">Install</a><a href="#start">Quick start</a><a href="#items">Items</a><a href="#ritual">Ritual</a><a href="#world">World effects</a><a href="#commands">Commands</a><a href="#build">Build</a><a href="#help">Troubleshooting</a></nav>
 
 <h2 id="install">Install</h2>
 <ol>
 <li>Install Forge for Minecraft 26.3 (built against 66.1.14).</li>
 <li>Get the jar: on GitHub open <b>Actions</b>, choose the latest green run, download <b>third-impact</b> and unzip it.</li>
-<li>Put the jar in your <code>mods</code> folder. For multiplayer, the server and every player need it.</li>
+<li>Put the jar and GeckoLib 5.5.7 for Forge 26.3 in your <code>mods</code> folder. For multiplayer, the server and every player need it.</li>
 <li>Back up your world first.</li>
 </ol>
 
@@ -35,14 +35,15 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 <ol>
 <li>In Creative, take the <b>Lilith Spawn Egg</b> and <b>Adam</b>.</li>
 <li>Spawn Lilith in a wide, open area. She is about 11 blocks tall.</li>
-<li>Right-click her while holding Adam.</li>
+<li>Right-click with Adam to absorb it into your body.</li>
+<li>Walk up to Lilith, look at her and right-click her.</li>
 <li>When you have seen enough, sleep through the night.</li>
 </ol>
 
 <h2 id="items">Items and entities</h2>
 <div class="t"><table>
 <tr><th>Name</th><th>Where</th><th>What it does</th></tr>
-<tr><td>Adam</td><td>Combat tab</td><td>Use on Lilith to start the ritual. Consumed outside Creative.</td></tr>
+<tr><td>Adam</td><td>Combat tab</td><td>Right-click to absorb it. Consumed outside Creative. The Adam inside you survives death and is used up by the ritual.</td></tr>
 <tr><td>Adam(cheat)</td><td>Combat tab</td><td>Right-click to switch Third Impact on or off with no ritual. One second cooldown.</td></tr>
 <tr><td>Lilith Spawn Egg</td><td>Spawn Eggs tab</td><td>Spawns Lilith.</td></tr>
 <tr><td>Cross Spawn Egg</td><td>Spawn Eggs tab</td><td>Places a decorative cross that never expires.</td></tr>
@@ -53,12 +54,15 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 <h2 id="ritual">The ritual</h2>
 <div class="t"><table>
 <tr><th>Time</th><th>What happens</th></tr>
-<tr><td>0 s</td><td>Title appears, music starts, Lilith begins to rise.</td></tr>
-<tr><td>2 s</td><td>Players within 64 blocks levitate for 3 seconds, with slow falling to land safely.</td></tr>
-<tr><td>2–10 s</td><td>A ring of light and lightning spreads to 64 blocks, turning villagers and hostile mobs into crosses as it passes.</td></tr>
-<tr><td>10 s</td><td>Third Impact carries on until you sleep or switch it off.</td></tr>
+<tr><td>0 s</td><td>Lilith faces you and bows. Your character is held in place.</td></tr>
+<tr><td>2 s</td><td>You rise to her chest.</td></tr>
+<tr><td>5.5 s</td><td>You merge into her.</td></tr>
+<tr><td>7.5 s</td><td>Third Impact begins: title and music. You return to where you stood.</td></tr>
+<tr><td>9.5 s</td><td>Players within 64 blocks levitate for 3 seconds, with slow falling to land safely.</td></tr>
+<tr><td>9.5–17.5 s</td><td>A ring of light and lightning spreads to 64 blocks, turning villagers and hostile mobs into crosses.</td></tr>
+<tr><td>After</td><td>Third Impact carries on until you sleep or switch it off.</td></tr>
 </table></div>
-<p>The lightning is visual only. Right-clicking Lilith without Adam gives a hint.</p>
+<p>The lightning is visual only. Right-clicking Lilith without Adam inside you gives a hint. You must be in front of her and looking at her.</p>
 
 <h2 id="world">World effects</h2>
 <ul>
@@ -91,7 +95,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 <ul>
 <li><b>Lilith is still small:</b> one spawned by an older version may keep her old size. Remove her and spawn a new one.</li>
 <li><b>No music:</b> check the Music volume slider.</li>
-<li><b>Nothing happens on right-click:</b> hold Adam, not Adam(cheat). If Third Impact is already active, sleep first.</li>
+<li><b>Nothing happens on right-click:</b> absorb Adam (not Adam(cheat)) first, then face her. If Third Impact is already active, sleep first.</li>
 <li><b>Lilith gets stuck:</b> she needs about 4 by 4 blocks of floor and 11 blocks of headroom.</li>
 <li><b>Other versions:</b> 26.4 and newer are not supported.</li>
 </ul>
