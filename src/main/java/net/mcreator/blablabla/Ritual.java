@@ -59,7 +59,7 @@ final class Ritual {
         player.setYRot(yaw);
         player.setXRot(0);
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, END_AT + 20, 4, false, false));
-        player.startRiding(vessel);
+        player.startRiding(vessel, true, true); // forced: works while sneaking too
         player.sendSystemMessage(Component.literal("Lilith reaches out to the Adam within you..."), true);
         return new Ritual(player, vessel, start, hover, chest);
     }
@@ -84,7 +84,7 @@ final class Ritual {
             pos = start.lerp(hover, ease((t - RISE_AT) / (double) (MERGE_AT - RISE_AT)));
         }
         vessel.setPos(pos.x, pos.y, pos.z);
-        if (player.getVehicle() != vessel) player.startRiding(vessel);
+        if (player.getVehicle() != vessel) player.startRiding(vessel, true, true);
         if (t % 4 == 0) {
             level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + 1, pos.z, 6, 0.5, 0.8, 0.5, 0.02);
         }
@@ -105,6 +105,8 @@ final class Ritual {
         double y = saved.getDoubleOr(RETURN + "y", player.getY());
         double z = saved.getDoubleOr(RETURN + "z", player.getZ());
         for (String axis : new String[] {"x", "y", "z"}) saved.remove(RETURN + axis);
+        // A vessel reloaded with the player still blocks dismounting, so remove it first.
+        if (player.getVehicle() instanceof VesselEntity left) left.discard();
         player.stopRiding();
         player.teleportTo(x, y, z);
         player.resetFallDistance();

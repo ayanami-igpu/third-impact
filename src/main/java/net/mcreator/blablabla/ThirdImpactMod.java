@@ -53,7 +53,7 @@ public final class ThirdImpactMod {
 
     public static final RegistryObject<EntityType<VesselEntity>> VESSEL = ENTITIES.register("vessel",
         () -> EntityType.Builder.<VesselEntity>of(VesselEntity::new, MobCategory.MISC)
-            .sized(0.6F, 1.8F).passengerAttachments(0.0F).fireImmune().noSave().noSummon()
+            .sized(0.6F, 1.8F).passengerAttachments(0.0F).fireImmune().noSummon()
             .clientTrackingRange(10).updateInterval(1)
             .build(ENTITIES.key("vessel")));
 

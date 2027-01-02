@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Temporary stand-in for the player during the ritual. The player rides it (unseen), and it is drawn
- * with the player's skin so it can play GeckoLib animations. Lilith moves it; it is never saved.
+ * with the player's skin so it can play GeckoLib animations. Lilith moves it.
  */
 public final class VesselEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> OWNER =
@@ -62,6 +62,12 @@ public final class VesselEntity extends Entity implements GeoEntity {
     public void tick() {
         super.tick();
         if (!level().isClientSide() && tickCount > MAX_AGE) discard();
+    }
+
+    /** Kept out of chunk saves. The type itself must stay serializable or it cannot be ridden. */
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
     }
 
     @Override
